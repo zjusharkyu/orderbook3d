@@ -1,0 +1,19 @@
+{
+  "name": "orderbook-tunnel",
+  "version": "1.0.0",
+  "description": "订单簿 3D 隧道：把合约订单簿的盘口切片做成一条随时间向后延伸的 3D 隧道（Three.js 单文件网页，内嵌真实行情回放）",
+  "keywords": ["order-book", "orderbook", "three.js", "webgl", "market-depth", "visualization", "level-2", "single-file"],
+  "homepage": "https://github.com/zjusharkyu/orderbook3d#readme",
+  "repository": { "type": "git", "url": "https://github.com/zjusharkyu/orderbook3d.git" },
+  "bugs": "https://github.com/zjusharkyu/orderbook3d/issues",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "setup": "node tools/fetch_three.mjs",
+    "pack": "node tools/pack_tick.mjs",
+    "build": "node tools/build.mjs",
+    "shot": "node tools/cdp_shot.mjs"
+  }
+}

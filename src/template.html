@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>订单簿 · 3D 隧道</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+
+<!-- 3D 画布（拖动旋转 / 滚轮缩放 / 双击复位） -->
+<canvas id="gl"></canvas>
+<!-- 3D 锚定标注线 + 标签 -->
+<svg id="lines"></svg>
+<div id="labels"></div>
+
+<!-- 左上：行情时钟 + 回放倍速；性能 -->
+<div id="plate">
+  <div class="t3" id="plateClock">--:--:--</div>
+</div>
+<div id="fps" class="hidden"></div>
+
+<!-- 顶部：最新价 -->
+<header id="hud-top">
+  <div class="cap">最新价</div>
+  <div id="price">—</div>
+  <div id="symbol">XX合约</div>
+  <div id="delta"></div>
+</header>
+
+<!-- 底部：价格方向 + 成交图例 -->
+<div id="hud-bottom">
+  <div class="arrow" id="arrowDown">
+    <svg viewBox="0 0 44 16"><path d="M42 8H4M10 2L4 8l6 6"/></svg>价格下跌
+  </div>
+  <div id="legend">
+    <span class="tbuy"><i class="cube"></i>主动买入</span>
+    <span class="tsell"><i class="cube"></i>主动卖出</span>
+  </div>
+  <div class="arrow" id="arrowUp">
+    价格上涨<svg viewBox="0 0 44 16"><path d="M2 8h38M34 2l6 6-6 6"/></svg>
+  </div>
+</div>
+<div id="hint">拖动旋转 · 滚轮缩放 · 双击复位 · 空格暂停 · R 重置视角 · F 全屏</div>
+
+<!-- 左侧工具 -->
+<aside id="hud-tools">
+  <button class="btn" id="btnZoomIn" title="放大">
+    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+  <button class="btn" id="btnZoomOut" title="缩小">
+    <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+  </button>
+  <button class="btn" id="btnFull" title="全屏 (F)">
+    <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+  <button class="btn" id="btnPause" title="暂停 / 继续 (空格)">
+    <svg viewBox="0 0 24 24" id="icoPause"><path d="M9 5v14M15 5v14"/></svg>
+    <svg viewBox="0 0 24 24" id="icoPlay" class="hidden"><path d="M8 5l11 7-11 7z"/></svg>
+  </button>
+</aside>
+
+<!-- 右上：设置 -->
+<aside id="hud-settings">
+  <button id="btnSettings">⚙ 设置</button>
+  <div id="panel">
+    <div class="row sec">行情</div>
+    <div class="row" id="rowSource"><span>数据源</span>
+      <div class="seg" id="segSource"><button data-src="real" class="on">真实行情</button><button data-src="sim">模拟行情</button></div>
+    </div>
+    <div class="row"><span>回放速度</span>
+      <div class="seg" id="segSpeed"><button data-speed="1" class="on">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button><button data-speed="8">8×</button></div>
+    </div>
+    <div class="row col" id="rowTimeline">
+      <input type="range" id="timeline" min="0" max="1000" step="1" value="0">
+      <div class="tl-labels"><span id="tlStart">--:--:--</span><span id="tlEnd">--:--:--</span></div>
+    </div>
+    <div class="row"><span>显示时长</span><input type="range" id="setMaxSeconds" min="10" max="60" step="1" value="30"><b id="vMaxSeconds">30 秒</b></div>
+    <div class="row" id="rowLevels"><span>每侧档位数</span><input type="range" id="setLevels" min="5" max="25" step="1" value="15"><b id="vLevels">15</b></div>
+    <div class="row"><span>滚动模式</span>
+      <div class="seg" id="segMode"><button data-mode="smooth" class="on">平滑</button><button data-mode="step">步进</button></div>
+    </div>
+    <div class="row sec">镜头</div>
+    <div class="row"><span>镜头跟随价格</span><span class="switch on" id="setFollow"></span></div>
+    <div class="row"><span>自动环绕</span><span class="switch" id="setAutoRotate"></span></div>
+    <div class="row"><span>镜头呼吸微动</span><span class="switch on" id="setSway"></span></div>
+    <div class="row sec">画面</div>
+    <div class="row"><span>辉光与调色</span><span class="switch on" id="setBloom"></span></div>
+    <div class="row"><span>地面倒影</span><span class="switch on" id="setReflect"></span></div>
+    <div class="row"><span>显示性能</span><span class="switch" id="setPerf"></span></div>
+    <button class="wide" id="btnReset">重置视角 (R)</button>
+    <div class="note" id="apiNote">接入实时行情：<br>OrderBook3D.useExternalFeed()<br>OrderBook3D.pushSnapshot({mid, last, bids, asks, trades})</div>
+  </div>
+</aside>
+
+<!-- 加载进度 -->
+<div id="loader">
+  <h1>订单簿 · 3D 隧道</h1>
+  <div class="sub" id="loaderSub">价格 · 时间 · 委托量</div>
+  <div class="track"><div class="bar"></div></div>
+  <div class="status">初始化 · 0%</div>
+</div>
+
+<!-- 致命错误提示 -->
+<div id="fatal"></div>
+
+<script>window.__TICK_DATA__ = /*__DATA__*/;</script>
+<script>/*__THREE__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>

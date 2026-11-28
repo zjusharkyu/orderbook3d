@@ -1,0 +1,15 @@
+[
+  { "wait": 1500 },
+  { "name": "adaptiveOff", "eval": "OrderBook3D.config.adaptiveDpr = false; 'ok'" },
+  { "wait": 10000 },
+  { "name": "orbit", "drag": { "from": [900, 450], "to": [700, 380], "steps": 16 } },
+  { "wait": 3000 },
+  { "shot": "D:\\05_Daily\\2026\\11\\orderbook\\git\\docs\\screenshots\\orbit-view.png" },
+  { "name": "high", "eval": "(() => { const a = OrderBook3D.app; a.rig.reset(); a.rig.goal.pitch = 0.95; return 'ok'; })()" },
+  { "wait": 3000 },
+  { "shot": "D:\\05_Daily\\2026\\11\\orderbook\\git\\docs\\screenshots\\price-line-high-angle.png" },
+  { "name": "sim", "eval": "OrderBook3D.setSource('sim').then(() => { const a = OrderBook3D.app; a.rig.reset(); a.rig.goal.pitch = 0.52; return 'ok'; })" },
+  { "wait": 3000 },
+  { "shot": "D:\\05_Daily\\2026\\11\\orderbook\\git\\docs\\screenshots\\simulation.png" },
+  { "name": "done", "eval": "'ok'" }
+]
