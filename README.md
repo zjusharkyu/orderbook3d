@@ -25,7 +25,7 @@
 
 ## 快速开始
 
-**直接使用**：用浏览器打开仓库根目录的 [`orderbook3d.html`](orderbook3d.html)（或 [`dist/orderbook3d.html`](dist/orderbook3d.html)，两者相同）即可——无需服务器、无需联网。页面显示加载进度并预填 30 秒历史，打开即是完整的隧道。
+**直接使用**：用浏览器打开仓库根目录的 [`index.html`](index.html)（或 [`dist/orderbook3d.html`](dist/orderbook3d.html)，两者相同）即可——无需服务器、无需联网。页面显示加载进度并预填 30 秒历史，打开即是完整的隧道。
 
 **从源码构建**（Node.js ≥ 18，无任何 npm 依赖）：
 
