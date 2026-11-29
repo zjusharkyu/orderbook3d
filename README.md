@@ -21,14 +21,6 @@
 - **电影级画面**：自写后期管线（MSAA → 提亮 → 高斯辉光 → ACES 调色、暗角、色差、颗粒）、半透明湿地地面透出积木倒影、星空与漂浮尘埃、沿时间轴扫过的呼吸光带、开场推入运镜与镜头呼吸。
 - **流畅**：约 15 个绘制调用，上千块积木通过 `InstancedMesh` 一次画完；帧率过低时自动降分辨率、再关辉光。
 
-| 地面价格标尺与最新价折线 | 右侧视角（标签自动翻转） |
-| --- | --- |
-| ![地面价格标尺](docs/screenshots/floor-price-ruler.png) | ![右侧视角](docs/screenshots/right-side-view.png) |
-
-| 高俯视角 | 设置面板 |
-| --- | --- |
-| ![高俯视角](docs/screenshots/price-line-high-angle.png) | ![设置面板](docs/screenshots/settings.png) |
-
 更多截图见 [docs/screenshots](docs/screenshots)。
 
 ## 快速开始
